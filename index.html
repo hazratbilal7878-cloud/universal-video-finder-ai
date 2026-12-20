@@ -1,50 +1,130 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Universal Video Finder AI</title>
+
 <style>
 *{box-sizing:border-box}
+
 body{
- margin:0;padding:25px 16px;
- background:#101522;color:white;
+ margin:0;
+ padding:20px;
+ background:#0b1020;
+ color:white;
  font-family:Arial,sans-serif;
 }
+
 .container{
- max-width:520px;margin:35px auto;
- background:#1b2435;padding:24px;
+ max-width:850px;
+ margin:25px auto;
+ padding:25px;
+ background:#151e32;
+ border:1px solid #293956;
  border-radius:18px;
 }
-h1{text-align:center;color:#55d6be}
-p{text-align:center;color:#bdc8d8}
-label{display:block;margin-top:20px;margin-bottom:8px}
+
+h1{
+ text-align:center;
+ color:#42e6c4;
+ font-size:27px;
+}
+
+.subtitle{
+ text-align:center;
+ color:#aab9ce;
+}
+
+.status{
+ text-align:center;
+ color:#42e6c4;
+ font-size:13px;
+ margin:20px 0;
+}
+
+label{
+ display:block;
+ margin:20px 0 8px;
+ font-weight:bold;
+}
+
 input,select{
- width:100%;padding:14px;
- border:1px solid #45536b;
- border-radius:9px;background:#101522;
- color:white;font-size:15px;
+ width:100%;
+ padding:15px;
+ background:#0b1427;
+ border:1px solid #394b69;
+ border-radius:9px;
+ color:white;
+ font-size:15px;
 }
+
 button{
- width:100%;padding:15px;margin-top:22px;
- background:#19b99b;color:#071b19;
- border:0;border-radius:9px;
- font-size:17px;font-weight:bold;
+ width:100%;
+ padding:16px;
+ margin-top:24px;
+ background:#16c9a5;
+ color:#061a18;
+ border:0;
+ border-radius:10px;
+ font-size:17px;
+ font-weight:bold;
+ cursor:pointer;
 }
-.note{font-size:12px;color:#aab5c7}
+
+button:active{
+ opacity:.8;
+}
+
+.note{
+ color:#aab9ce;
+ font-size:12px;
+ line-height:1.6;
+ text-align:center;
+}
+
+.footer{
+ text-align:center;
+ color:#71829d;
+ margin-top:25px;
+ font-size:12px;
+}
+
+@media(max-width:600px){
+ body{padding:10px}
+ .container{margin:10px auto;padding:18px}
+ h1{font-size:23px}
+}
 </style>
 </head>
+
 <body>
+
 <div class="container">
-<h1>🎬 Video Finder AI</h1>
-<p>Find your video on YouTube</p>
 
-<label>1. Paste Video Link</label>
-<input id="url" placeholder="Paste TikTok, Bilibili, Douyin link...">
+<h1>🎬 Universal Video Finder AI</h1>
 
-<label>2. Select Platform</label>
+<p class="subtitle">
+Find similar videos across multiple platforms
+</p>
+
+<div class="status">
+● Video Finder Interface
+</div>
+
+<label>1. Paste Original Video Link</label>
+
+<input
+ id="url"
+ type="url"
+ placeholder="Paste TikTok, Instagram, Facebook or other link"
+>
+
+<label>2. Select Video Platform</label>
+
 <select id="platform">
-<option>Auto Detect</option>
+<option value="Auto Detect">Auto Detect</option>
 <option>YouTube</option>
 <option>TikTok</option>
 <option>Instagram</option>
@@ -54,36 +134,59 @@ button{
 <option>Xiaohongshu</option>
 </select>
 
-<label>3. Video Keywords or Description</label>
-<input id="keywords" placeholder="Describe the video...">
+<label>3. Describe Your Video</label>
 
-<button onclick="searchVideo()">🔎 Search YouTube</button>
-<p class="note">
-This first version searches YouTube using keywords.
-Exact video matching will be added in a later version.
+<input
+ id="keywords"
+ type="text"
+ placeholder="Example: Funny cat cooking in kitchen"
+>
+
+<button onclick="searchVideo()">
+🔎 SEARCH YOUTUBE
+</button>
+
+<p class="note" id="message">
+Enter a video link and description to start searching.
 </p>
+
+<div class="footer">
+Universal Video Finder AI<br>
+Private Search Platform
+</div>
+
 </div>
 
 <script>
+
 function searchVideo(){
- const url=document.getElementById('url').value.trim();
- const words=document.getElementById('keywords').value.trim();
+
+ const url=document.getElementById("url").value.trim();
+ const words=document.getElementById("keywords").value.trim();
+ const message=document.getElementById("message");
 
  if(!url){
-  alert("Please paste a video link first.");
-  return;
- }
- if(!words){
-  alert("Please enter a few words describing the video.");
+  message.textContent="Please enter the original video link.";
   return;
  }
 
+ if(!words){
+  message.textContent="Please describe the video.";
+  return;
+ }
+
+ const query=encodeURIComponent(words);
+
  window.open(
-  "https://www.youtube.com/results?search_query="+
-  encodeURIComponent(words),
+  "https://www.youtube.com/results?search_query="+query,
   "_blank"
  );
+
+ message.textContent="YouTube search opened.";
+
 }
+
 </script>
+
 </body>
 </html>
