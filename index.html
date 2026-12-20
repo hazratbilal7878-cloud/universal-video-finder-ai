@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Universal Video Finder AI</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;padding:25px 16px;
+ background:#101522;color:white;
+ font-family:Arial,sans-serif;
+}
+.container{
+ max-width:520px;margin:35px auto;
+ background:#1b2435;padding:24px;
+ border-radius:18px;
+}
+h1{text-align:center;color:#55d6be}
+p{text-align:center;color:#bdc8d8}
+label{display:block;margin-top:20px;margin-bottom:8px}
+input,select{
+ width:100%;padding:14px;
+ border:1px solid #45536b;
+ border-radius:9px;background:#101522;
+ color:white;font-size:15px;
+}
+button{
+ width:100%;padding:15px;margin-top:22px;
+ background:#19b99b;color:#071b19;
+ border:0;border-radius:9px;
+ font-size:17px;font-weight:bold;
+}
+.note{font-size:12px;color:#aab5c7}
+</style>
+</head>
+<body>
+<div class="container">
+<h1>🎬 Video Finder AI</h1>
+<p>Find your video on YouTube</p>
+
+<label>1. Paste Video Link</label>
+<input id="url" placeholder="Paste TikTok, Bilibili, Douyin link...">
+
+<label>2. Select Platform</label>
+<select id="platform">
+<option>Auto Detect</option>
+<option>YouTube</option>
+<option>TikTok</option>
+<option>Instagram</option>
+<option>Facebook</option>
+<option>Bilibili</option>
+<option>Douyin</option>
+<option>Xiaohongshu</option>
+</select>
+
+<label>3. Video Keywords or Description</label>
+<input id="keywords" placeholder="Describe the video...">
+
+<button onclick="searchVideo()">🔎 Search YouTube</button>
+<p class="note">
+This first version searches YouTube using keywords.
+Exact video matching will be added in a later version.
+</p>
+</div>
+
+<script>
+function searchVideo(){
+ const url=document.getElementById('url').value.trim();
+ const words=document.getElementById('keywords').value.trim();
+
+ if(!url){
+  alert("Please paste a video link first.");
+  return;
+ }
+ if(!words){
+  alert("Please enter a few words describing the video.");
+  return;
+ }
+
+ window.open(
+  "https://www.youtube.com/results?search_query="+
+  encodeURIComponent(words),
+  "_blank"
+ );
+}
+</script>
+</body>
+</html>
