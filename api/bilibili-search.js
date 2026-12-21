@@ -4,7 +4,7 @@ export default async function handler(req, res) {
   try {
     const input = req.query.url;
     if (!input) {
-      return res.status(400).json({ error: "Bilibili URL required" });
+      return res.status(400).json({ error: "Bilibili URL missing" });
     }
 
     const parsed = new URL(input);
@@ -12,44 +12,35 @@ export default async function handler(req, res) {
       return res.status(400).json({ error: "Invalid Bilibili URL" });
     }
 
-    const page = await fetch(input, {
+    const response = await fetch(input, {
       redirect: "follow",
       headers: { "User-Agent": "Mozilla/5.0" }
     });
 
-    const html = await page.text();
+    const html = await response.text();
 
-    function getMeta(property) {
-      const patterns = [
-        new RegExp('<meta[^>]+property=["\\']' + property + '["\\'][^>]+content=["\\']([^"\\']*)', "i"),
-        new RegExp('<meta[^>]+content=["\\']([^"\\']*)["\\'][^>]+property=["\\']' + property + '["\\']', "i")
-      ];
-      for (const p of patterns) {
-        const m = html.match(p);
-        if (m) return m[1];
-      }
-      return "";
+    const meta = html.match(/<meta[^>]*property=["']og:title["'][^>]*>/i);
+    let title = "";
+
+    if (meta) {
+      const content = meta[0].match(/content=["']([^"']+)["']/i);
+      if (content) title = content[1];
     }
 
-    let title = getMeta("og:title") || getMeta("twitter:title");
-
     if (!title) {
-      const m = html.match(/<title[^>]*>([\s\S]*?)<\/title>/i);
-      if (m) title = m[1];
+      const match = html.match(/<title[^>]*>([\s\S]*?)<\/title>/i);
+      if (match) title = match[1];
     }
 
     title = title
       .replace(/&amp;/g, "&")
       .replace(/&quot;/g, '"')
-      .replace(/&#39;/g, "'")
-      .replace(/&lt;/g, "<")
-      .replace(/&gt;/g, ">")
-      .replace(/\s*[-|]\s*哔哩哔哩.*$/i, "")
+      .replace(/ - 哔哩哔哩.*/i, "")
       .trim();
 
     if (!title) {
       return res.status(502).json({
-        error: "Bilibili did not provide video title. Please try another video link."
+        error: "Could not read Bilibili video title. Bilibili may be blocking access."
       });
     }
 
@@ -58,8 +49,8 @@ export default async function handler(req, res) {
       return res.status(503).json({ error: "YouTube API key missing" });
     }
 
-    const searchUrl = new URL("https://www.googleapis.com/youtube/v3/search");
-    searchUrl.search = new URLSearchParams({
+    const search = new URL("https://www.googleapis.com/youtube/v3/search");
+    search.search = new URLSearchParams({
       part: "snippet",
       type: "video",
       maxResults: "10",
@@ -67,23 +58,18 @@ export default async function handler(req, res) {
       key
     });
 
-    const ytResponse = await fetch(searchUrl);
-    const ytText = await ytResponse.text();
-
-    let ytData;
-    try {
-      ytData = JSON.parse(ytText);
-    } catch {
-      throw new Error("YouTube returned an invalid response");
-    }
+    const ytResponse = await fetch(search);
+    const data = await ytResponse.json();
 
     if (!ytResponse.ok) {
-      throw new Error(ytData.error?.message || "YouTube search failed");
+      return res.status(502).json({
+        error: data.error?.message || "YouTube search failed"
+      });
     }
 
     return res.status(200).json({
       sourceTitle: title,
-      results: (ytData.items || []).map(item => ({
+      results: (data.items || []).map(item => ({
         title: item.snippet.title,
         channel: item.snippet.channelTitle,
         link: "https://www.youtube.com/watch?v=" + item.id.videoId
