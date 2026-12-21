@@ -1,0 +1,13 @@
+
+{
+  "name": "universal-video-finder-ai",
+  "version": "1.0.0",
+  "description": "Universal Video Finder API",
+  "main": "api.js",
+  "scripts": {
+    "start": "node api.js"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}
