@@ -1,62 +1,30 @@
 
-<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Universal Video Finder AI</title>
-<style>
-*{box-sizing:border-box}
-body{margin:0;padding:20px;background:#101827;color:#fff;font-family:Arial,sans-serif}
-.container{max-width:650px;margin:30px auto;background:#1e293b;padding:25px;border-radius:18px}
-h1{text-align:center;color:#38bdf8}
-p{text-align:center;color:#cbd5e1}
-label{display:block;margin:17px 0 8px}
-input,select,textarea{width:100%;padding:14px;border:1px solid #475569;border-radius:9px;background:#0f172a;color:white;font-size:16px}
-button{width:100%;padding:15px;margin-top:20px;border:0;border-radius:9px;background:#0284c7;color:white;font-size:17px;font-weight:bold}
-button:active{background:#0369a1}
-.note{font-size:13px;color:#94a3b8;text-align:left}
-</style>
-</head>
-<body>
-<div class="container">
-<h1>Universal Video Finder AI</h1>
-<p>Find similar videos on YouTube</p>
-
-<label>Paste Original Video Link</label>
-<input id="video" type="url" placeholder="Paste YouTube, TikTok, Instagram link">
-
-<label>Select Video Platform</label>
-<select id="platform">
-<option>YouTube</option>
-<option>TikTok</option>
-<option>Instagram</option>
-<option>Facebook</option>
-<option>Bilibili</option>
-<option>Douyin</option>
-<option>Xiaohongshu</option>
-</select>
-
-<label>Describe Your Video</label>
-<textarea id="description" rows="4" placeholder="Describe the video you want to find..."></textarea>
-
-<button onclick="searchVideos()">SEARCH YOUTUBE</button>
-<p id="message"></p>
-<p class="note">This version opens a YouTube keyword search. Automatic video matching will require a secure backend and video analysis system.</p>
-</div>
-
-<script>
 function searchVideos(){
-const link=document.getElementById("video").value.trim();
-const description=document.getElementById("description").value.trim();
-if(!link && !description){
-document.getElementById("message").textContent="Please enter a video link or description.";
-return;
+  const link = document.getElementById("video").value.trim();
+  const description = document.getElementById("description").value.trim();
+  const platform = document.getElementById("platform").value;
+
+  if(!link && !description){
+    document.getElementById("message").textContent =
+      "Please enter a video link or description.";
+    return;
+  }
+
+  const query = description || link;
+  const q = encodeURIComponent(query);
+
+  const searchUrls = {
+    "YouTube": "https://www.youtube.com/results?search_query=" + q,
+    "Douyin": "https://www.douyin.com/search/" + q,
+    "Xiaohongshu": "https://www.xiaohongshu.com/search_result?keyword=" + q,
+    "Bilibili": "https://search.bilibili.com/all?keyword=" + q,
+    "TikTok": "https://www.tiktok.com/search?q=" + q
+  };
+
+  const url = searchUrls[platform] || searchUrls["YouTube"];
+
+  document.getElementById("message").textContent =
+    "Opening " + platform + " search...";
+
+  window.open(url, "_blank");
 }
-const query=description || link;
-document.getElementById("message").textContent="Opening YouTube search...";
-window.open("https://www.youtube.com/results?search_query="+encodeURIComponent(query),"_blank");
-}
-</script>
-</body>
-</html>
