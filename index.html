@@ -10,71 +10,72 @@
 body{margin:0;padding:20px;background:#101827;color:white;font-family:Arial}
 .container{max-width:650px;margin:30px auto;background:#1e293b;padding:25px;border-radius:18px}
 h1{text-align:center;color:#38bdf8}
-p{color:#cbd5e1}
 label{display:block;margin:18px 0 8px}
 input,select,textarea{width:100%;padding:14px;border:1px solid #475569;border-radius:9px;background:#0f172a;color:white;font-size:16px}
 button{width:100%;padding:15px;margin-top:20px;border:0;border-radius:9px;background:#0284c7;color:white;font-size:17px;font-weight:bold}
-#message{margin-top:18px;overflow-wrap:anywhere}
+#message{margin-top:18px;color:#38bdf8;overflow-wrap:anywhere}
 </style>
 </head>
 <body>
 <div class="container">
 <h1>Universal Video Finder AI</h1>
-<p>Search for videos on your selected platform.</p>
+<p>Find videos across multiple platforms</p>
 
 <label>Paste Original Video Link</label>
-<input id="video" type="url" placeholder="Paste original video link">
+<input id="video" type="url" placeholder="Paste video URL here" oninput="detectPlatform()">
 
 <label>Select Video Platform</label>
-<select id="platform">
+<select id="platform" onchange="detectPlatform()">
 <option value="YouTube">YouTube</option>
 <option value="Douyin">Douyin</option>
 <option value="Xiaohongshu">Xiaohongshu</option>
 <option value="Bilibili">Bilibili</option>
 <option value="TikTok">TikTok</option>
-<option value="Instagram">Instagram</option>
-<option value="Facebook">Facebook</option>
 </select>
 
 <label>Describe Your Video</label>
-<textarea id="description" rows="4" placeholder="Describe your video..."></textarea>
+<textarea id="description" rows="4" placeholder="Describe the video..."></textarea>
 
-<button type="button" onclick="searchVideos()">SEARCH SELECTED PLATFORM</button>
-<p id="message">Choose a platform and enter a search description.</p>
+<button onclick="searchVideos()">SEARCH SELECTED PLATFORM</button>
+<p id="message">Paste a video link to detect its platform.</p>
 </div>
 
 <script>
+function detectPlatform(){
+ const link=document.getElementById("video").value.trim().toLowerCase();
+ const select=document.getElementById("platform");
+ let found="";
+
+ if(link.includes("youtube.com")||link.includes("youtu.be")) found="YouTube";
+ else if(link.includes("douyin.com")) found="Douyin";
+ else if(link.includes("xiaohongshu.com")||link.includes("xhslink.com")) found="Xiaohongshu";
+ else if(link.includes("bilibili.com")||link.includes("b23.tv")) found="Bilibili";
+ else if(link.includes("tiktok.com")) found="TikTok";
+
+ if(found){
+   select.value=found;
+   document.getElementById("message").textContent="Detected platform: "+found;
+ }
+}
+
 function searchVideos(){
-  const link=document.getElementById("video").value.trim();
-  const description=document.getElementById("description").value.trim();
-  const platform=document.getElementById("platform").value;
-  
-  if(!link && !description){
-    document.getElementById("message").textContent="Please enter a video link or description.";
-    return;
-  }
-
-  const query=encodeURIComponent(description || link);
-
-  const searchUrls={
-    YouTube:"https://www.youtube.com/results?search_query="+query,
-    Douyin:"https://www.douyin.com/search/"+query,
-    Xiaohongshu:"https://www.xiaohongshu.com/search_result?keyword="+query,
-    Bilibili:"https://search.bilibili.com/all?keyword="+query,
-    TikTok:"https://www.tiktok.com/search?q="+query,
-    Instagram:"https://www.instagram.com/",
-    Facebook:"https://www.facebook.com/"
-  };
-
-  const url=searchUrls[platform];
-
-  if(!url){
-    document.getElementById("message").textContent="Platform not supported.";
-    return;
-  }
-
-  document.getElementById("message").textContent="Opening "+platform+" search...";
-  window.location.href=url;
+ const link=document.getElementById("video").value.trim();
+ const description=document.getElementById("description").value.trim();
+ const platform=document.getElementById("platform").value;
+ if(!link&&!description){
+  document.getElementById("message").textContent="Enter a link or description first.";
+  return;
+ }
+ const q=encodeURIComponent(description||link);
+ const urls={
+ YouTube:"https://www.youtube.com/results?search_query="+q,
+ Douyin:"https://www.douyin.com/search/"+q,
+ Xiaohongshu:"https://www.xiaohongshu.com/search_result?keyword="+q,
+ Bilibili:"https://search.bilibili.com/all?keyword="+q,
+ TikTok:"https://www.tiktok.com/search?q="+q
+ };
+ document.getElementById("message").textContent="Opening "+platform+"...";
+ window.location.href=urls[platform];
 }
 </script>
 </body>
