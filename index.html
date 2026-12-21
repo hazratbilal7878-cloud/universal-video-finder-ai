@@ -1,30 +1,81 @@
 
-function searchVideos(){
-  const link = document.getElementById("video").value.trim();
-  const description = document.getElementById("description").value.trim();
-  const platform = document.getElementById("platform").value;
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Universal Video Finder AI</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;padding:20px;background:#101827;color:white;font-family:Arial}
+.container{max-width:650px;margin:30px auto;background:#1e293b;padding:25px;border-radius:18px}
+h1{text-align:center;color:#38bdf8}
+p{color:#cbd5e1}
+label{display:block;margin:18px 0 8px}
+input,select,textarea{width:100%;padding:14px;border:1px solid #475569;border-radius:9px;background:#0f172a;color:white;font-size:16px}
+button{width:100%;padding:15px;margin-top:20px;border:0;border-radius:9px;background:#0284c7;color:white;font-size:17px;font-weight:bold}
+#message{margin-top:18px;overflow-wrap:anywhere}
+</style>
+</head>
+<body>
+<div class="container">
+<h1>Universal Video Finder AI</h1>
+<p>Search for videos on your selected platform.</p>
 
+<label>Paste Original Video Link</label>
+<input id="video" type="url" placeholder="Paste original video link">
+
+<label>Select Video Platform</label>
+<select id="platform">
+<option value="YouTube">YouTube</option>
+<option value="Douyin">Douyin</option>
+<option value="Xiaohongshu">Xiaohongshu</option>
+<option value="Bilibili">Bilibili</option>
+<option value="TikTok">TikTok</option>
+<option value="Instagram">Instagram</option>
+<option value="Facebook">Facebook</option>
+</select>
+
+<label>Describe Your Video</label>
+<textarea id="description" rows="4" placeholder="Describe your video..."></textarea>
+
+<button type="button" onclick="searchVideos()">SEARCH SELECTED PLATFORM</button>
+<p id="message">Choose a platform and enter a search description.</p>
+</div>
+
+<script>
+function searchVideos(){
+  const link=document.getElementById("video").value.trim();
+  const description=document.getElementById("description").value.trim();
+  const platform=document.getElementById("platform").value;
+  
   if(!link && !description){
-    document.getElementById("message").textContent =
-      "Please enter a video link or description.";
+    document.getElementById("message").textContent="Please enter a video link or description.";
     return;
   }
 
-  const query = description || link;
-  const q = encodeURIComponent(query);
+  const query=encodeURIComponent(description || link);
 
-  const searchUrls = {
-    "YouTube": "https://www.youtube.com/results?search_query=" + q,
-    "Douyin": "https://www.douyin.com/search/" + q,
-    "Xiaohongshu": "https://www.xiaohongshu.com/search_result?keyword=" + q,
-    "Bilibili": "https://search.bilibili.com/all?keyword=" + q,
-    "TikTok": "https://www.tiktok.com/search?q=" + q
+  const searchUrls={
+    YouTube:"https://www.youtube.com/results?search_query="+query,
+    Douyin:"https://www.douyin.com/search/"+query,
+    Xiaohongshu:"https://www.xiaohongshu.com/search_result?keyword="+query,
+    Bilibili:"https://search.bilibili.com/all?keyword="+query,
+    TikTok:"https://www.tiktok.com/search?q="+query,
+    Instagram:"https://www.instagram.com/",
+    Facebook:"https://www.facebook.com/"
   };
 
-  const url = searchUrls[platform] || searchUrls["YouTube"];
+  const url=searchUrls[platform];
 
-  document.getElementById("message").textContent =
-    "Opening " + platform + " search...";
+  if(!url){
+    document.getElementById("message").textContent="Platform not supported.";
+    return;
+  }
 
-  window.open(url, "_blank");
+  document.getElementById("message").textContent="Opening "+platform+" search...";
+  window.location.href=url;
 }
+</script>
+</body>
+</html>
